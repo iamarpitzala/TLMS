@@ -5,7 +5,6 @@ let showNarration = true;
 async function renderLedger() {
   const page = document.getElementById('page-ledger');
   const today = new Date().toISOString().slice(0, 10);
-  const monthStart = today.slice(0, 8) + '01';
 
   page.innerHTML = `
     <div class="page-header">
@@ -20,7 +19,7 @@ async function renderLedger() {
             <option value="">— Select Account —</option>
             ${APP.accountOptions()}
           </select>
-          <input type="date" id="led-from" value="${monthStart}" style="width:140px" onchange="loadLedger()" />
+          <input type="date" id="led-from" value="${today}" style="width:140px" onchange="loadLedger()" />
           <input type="date" id="led-to" value="${today}" style="width:140px" onchange="loadLedger()" />
           <button class="btn-entry-reset" onclick="resetLedger()" title="Reset">↺</button>
           <label class="led-narration-toggle">
@@ -78,9 +77,8 @@ function toggleNarration(cb) {
 
 function resetLedger() {
   const today = new Date().toISOString().slice(0, 10);
-  const monthStart = today.slice(0, 8) + '01';
   const accEl = document.getElementById('led-account'); if (accEl) accEl.value = '';
-  const frEl  = document.getElementById('led-from');    if (frEl)  frEl.value  = monthStart;
+  const frEl  = document.getElementById('led-from');    if (frEl)  frEl.value  = today;
   const toEl  = document.getElementById('led-to');      if (toEl)  toEl.value  = today;
   const balEl = document.getElementById('led-total-balance');
   if (balEl) { balEl.textContent = '—'; balEl.style.color = ''; }

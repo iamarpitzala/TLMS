@@ -208,12 +208,16 @@ function initCombobox(selectId) {
   input.addEventListener('focus', () => buildList(input.value));
   input.addEventListener('input', () => { input.dataset.selected = ''; buildList(input.value); });
   input.addEventListener('blur',  () => {
-    // On blur: if the user typed without picking, restore the selected option's
-    // label — but ONLY if a real value is selected (value != '').
-    // Never write the placeholder option's text into the input.
+    // On blur: if the text was cleared with backspace, treat it as an explicit
+    // clear — reset the selection and show the placeholder again.
+    // Otherwise restore the selected option's label (ignoring partial search text).
     setTimeout(() => {
-      const cur = Array.from(sel.options).find(o => o.value !== '' && o.value === sel.value);
-      input.value = cur ? cur.text : '';
+      if (input.value.trim() === '') {
+        clearValue();
+      } else {
+        const cur = Array.from(sel.options).find(o => o.value !== '' && o.value === sel.value);
+        input.value = cur ? cur.text : '';
+      }
       dropdown.style.display = 'none';
     }, 150);
   });
