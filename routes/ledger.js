@@ -27,7 +27,8 @@ router.get('/', requireLogin, async (req, res) => {
     const params = [account_id, typeFilter];
     let sql = `
       SELECT le.*, u.username AS verified_by_name,
-        t.amount AS tx_base_amount
+        t.amount AS tx_base_amount,
+        t.token_details AS tx_token
       FROM ledger_entries le
       LEFT JOIN users u ON le.verified_by = u.id
       LEFT JOIN transactions t ON le.transaction_id = t.id

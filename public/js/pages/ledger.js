@@ -55,6 +55,9 @@ async function renderLedger() {
       </div>
     </div>
   `;
+
+  // Convert the account select into a searchable combobox
+  initCombobox('led-account');
 }
 
 function switchLedgerTab(type, btn) {
@@ -154,12 +157,11 @@ function renderLedgerTable(rows, totals, currentBalance, periodOpeningBalance) {
   const finalBal = runningBal;
   const balSign  = finalBal >= 0 ? 'Cr' : 'Dr';
   const balColor = finalBal >= 0 ? '#16a34a' : '#dc2626';
-  // "Total Balance" always shows the real current balance (all-time, ignoring date filters)
-  if (balEl && currentBalance != null) {
-    const curSign  = currentBalance >= 0 ? 'Cr' : 'Dr';
-    const curColor = currentBalance >= 0 ? '#16a34a' : '#dc2626';
-    balEl.textContent = `${fmtAmt(Math.abs(currentBalance))} ${curSign}`;
-    balEl.style.color = curColor;
+  // "Current Balance" uses the same client-side running balance as the last row and total row,
+  // so all three values are consistent (same accumulation path, no SQL vs JS rounding drift).
+  if (balEl) {
+    balEl.textContent = `${fmtAmt(Math.abs(finalBal))} ${balSign}`;
+    balEl.style.color = balColor;
   }
 
   const narDisplay = showNarration ? '' : 'none';
@@ -169,7 +171,8 @@ function renderLedgerTable(rows, totals, currentBalance, periodOpeningBalance) {
       <table id="ledger-table" class="ledger-report-table rwd-table">
         <thead>
           <tr>
-            <th>Tran Id</th>
+            <th style="width:28px;padding:0 4px"></th>
+            <th style="width:48px">Tran Id</th>
             <th>Date</th>
             <th>Particular</th>
             <th class="led-narration-col" style="display:${narDisplay}">Narration</th>
@@ -182,6 +185,7 @@ function renderLedgerTable(rows, totals, currentBalance, periodOpeningBalance) {
         </thead>
         <tbody>
           <tr class="led-opening-row">
+            <td style="padding:0 4px"></td>
             <td data-label="Tran Id"></td><td data-label="Date"></td>
             <td data-label="Particular"><em>Opening Balance</em></td>
             <td class="led-narration-col" data-label="Narration" style="display:${narDisplay}"><em>Opening Balance</em></td>
@@ -227,13 +231,17 @@ function renderLedgerTable(rows, totals, currentBalance, periodOpeningBalance) {
 
             return `
               <tr id="ledger-row-${r.id}" class="${r.is_locked ? 'led-locked-row' : ''}">
+                <td style="padding:0 4px;text-align:center">
+                  <input type="checkbox" class="led-row-check" style="width:13px;height:13px;accent-color:#4b9ef5;cursor:pointer"
+                    onchange="this.closest('tr').style.background = this.checked ? '#eff6ff' : ''" />
+                </td>
                 <td data-label="Tran Id" style="color:#4b9ef5;font-size:0.8rem">
                   ${r.transaction_id
                     ? `<a href="#" onclick="viewTransaction(${r.transaction_id});return false" style="color:#4b9ef5;text-decoration:none">${r.transaction_id}</a>`
                     : `<span style="color:#9ca3af">${r.id}</span>`}
                 </td>
                 <td data-label="Date" style="white-space:nowrap;color:#374151">${fmtDate(r.entry_date)}</td>
-                <td data-label="Particular">${escHtml(r.particulars) || 'Transaction'}</td>
+                <td data-label="Particular">${escHtml(r.tx_token) || '—'}</td>
                 <td class="led-narration-col" data-label="Narration" style="display:${narDisplay};color:#9ca3af;font-size:0.82rem">${escHtml(r.message) || ''}</td>
                 <td data-label="Brokerage" style="text-align:right;color:#9ca3af">${r.brokerage ? fmtAmt(r.brokerage) : ''}</td>
                 <td data-label="Cr Amount" style="text-align:right;color:#16a34a;font-weight:600">${r.isCredit ? renderAmtWithBreakdown(r, 'credit') : ''}</td>
@@ -245,7 +253,7 @@ function renderLedgerTable(rows, totals, currentBalance, periodOpeningBalance) {
         </tbody>
         <tfoot>
           <tr class="led-total-row">
-            <td colspan="3" style="text-align:right;font-weight:700;color:#374151">Total</td>
+            <td colspan="4" style="text-align:right;font-weight:700;color:#374151">Total</td>
             <td class="led-narration-col" style="display:${narDisplay}"></td>
             <td data-label="Brokerage" style="text-align:right;font-weight:700;color:#9ca3af">${totalBrok ? fmtAmt(totalBrok) : ''}</td>
             <td data-label="Cr Amount" style="text-align:right;font-weight:700;color:#16a34a">${fmtAmt(totalCr)}</td>

@@ -210,6 +210,12 @@ async function renderTransactions() {
     </div>
   `;
 
+  // Convert debit/credit party selects into searchable comboboxes (operator form only)
+  if (canCreate) {
+    initCombobox('te-debit');
+    initCombobox('te-credit');
+  }
+
   loadTransactions(1);
 }
 

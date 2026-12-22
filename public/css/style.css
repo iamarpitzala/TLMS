@@ -947,3 +947,57 @@ tfoot td { background: #f8fafc; font-weight: 700; border-top: 1px solid #e5e7eb;
   user-select: none; margin-left: auto;
 }
 .tb-include-pending input { width: 14px; height: 14px; accent-color: #4b9ef5; cursor: pointer; }
+
+/* ── Searchable combobox ─────────────────────────────────────────────────── */
+.cb-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.cb-input {
+  width: 100%;
+  padding: 0.38rem 0.65rem;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-size: 0.925rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%236b7280'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 8px center;
+  padding-right: 1.6rem;
+  color: #1f2937;
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cb-input:focus {
+  outline: none;
+  border-color: #4b9ef5;
+  box-shadow: 0 0 0 3px rgba(75,158,245,0.15);
+}
+.cb-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  max-height: 60vh;
+  overflow-y: auto;
+  z-index: 999;
+}
+.cb-item {
+  padding: 0.42rem 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cb-item:hover, .cb-item-active { background: #eff6ff; color: #1d4ed8; }
+.cb-clear  { color: #9ca3af; font-style: italic; border-bottom: 1px solid #f0f2f5; }
+.cb-clear:hover { background: #fff7f7; color: #dc2626; }
+.cb-empty  { color: #9ca3af; font-style: italic; cursor: default; }
+
+/* ── Trial Balance – narrow Account column ───────────────────────────────── */
+.tb-th-account { width: 180px; max-width: 180px; }
